@@ -1,0 +1,9 @@
+series,source,url,first_obs,last_obs,n_obs,access_date,note
+DGS2,FRED,https://fred.stlouisfed.org/series/DGS2,1976-06-01,2026-11-16,12611,2026-11-18,loaded from data/raw (access date = file date)
+USDIDR,Yahoo Finance,https://finance.yahoo.com/quote/IDR=X,2015-12-01,2025-12-30,2624,2026-11-18,loaded from data/raw (access date = file date)
+SUN_1Y,investing.com,https://www.investing.com/rates-bonds/indonesia-1-year-bond-yield-historical-data,2015-12-01,2025-12-01,121,2026-11-18,
+SUN_5Y,investing.com,https://www.investing.com/rates-bonds/indonesia-5-year-bond-yield-historical-data,2015-12-01,2025-12-01,121,2026-11-18,
+SUN_10Y,investing.com,https://www.investing.com/rates-bonds/indonesia-10-year-bond-yield-historical-data,2015-12-01,2025-12-01,121,2026-11-18,
+SUN_20Y,investing.com,https://www.investing.com/rates-bonds/indonesia-20-year-bond-yield-historical-data,2015-12-01,2025-12-01,121,2026-11-18,
+SPN_3M,investing.com,https://www.investing.com/rates-bonds/indonesia-3-month-historical-data,2015-11-01,2025-12-01,122,2026-12-02,
+BI_Rate,Bank Indonesia SEKI Table I.25 (Policy Rate),https://www.bi.go.id/SEKI/tabel/TABEL1_25_1.xls,2015-12-31,2025-12-31,121,2026-12-02,reference rate for return floor and Sharpe rf; not an exposure

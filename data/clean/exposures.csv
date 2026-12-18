@@ -1,0 +1,8 @@
+code,name,issuer,currency,form,tenor_years,mod_duration_at_mean_yield,liquidity_tier,data_series,url
+SPN_3M,"Indonesian government T-bills (SPN), 3-month segment",Government of Indonesia,IDR,conventional (discount),0.25,0.25,1,"investing.com Indonesia 3M yield, month-end (carry-only proxy)",https://www.investing.com/rates-bonds/indonesia-3-month-historical-data
+SUN_1Y,"Indonesian government conventional bonds (SUN), 1-year segment",Government of Indonesia,IDR,conventional,1.0,0.96,1,"investing.com yield, month-end (yield-based proxy)",https://www.investing.com/rates-bonds/indonesia-1-year-bond-yield-historical-data
+SUN_5Y,"Indonesian government conventional bonds (SUN), 5-year segment",Government of Indonesia,IDR,conventional,5.0,4.17,2,"investing.com yield, month-end (yield-based proxy)",https://www.investing.com/rates-bonds/indonesia-5-year-bond-yield-historical-data
+SUN_10Y,"Indonesian government conventional bonds (SUN), 10-year segment",Government of Indonesia,IDR,conventional,10.0,7.0,2,"investing.com yield, month-end (yield-based proxy)",https://www.investing.com/rates-bonds/indonesia-10-year-bond-yield-historical-data
+SUN_20Y,"Indonesian government conventional bonds (SUN), 20-year segment",Government of Indonesia,IDR,conventional,20.0,10.02,2,"investing.com yield, month-end (yield-based proxy)",https://www.investing.com/rates-bonds/indonesia-20-year-bond-yield-historical-data
+UST_2Y,"US Treasury 2-year (foreign government), in IDR",Foreign government,USD,conventional,2.0,1.97,2,FRED DGS2 + Yahoo IDR=X (yield-based proxy),https://fred.stlouisfed.org/series/DGS2
+CASH,Non-investment cash reserve,-,IDR,-,0.0,0.0,0,assumed zero return,-

@@ -1,0 +1,300 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.25cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{adjustbox}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage{float}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.45em}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\definecolor{guidegray}{HTML}{4A535B}
+\newcommand{\placeholder}[1]{\textcolor{guidegray}{\itshape [#1]}}
+\graphicspath{{figures/}}
+\captionsetup{font=small,labelfont=bf}
+
+
+\newcommand{\reporttitle}{Portfolio Management for an LPS Policyholder Protection Fund}
+\newcommand{\groupnumber}{07}
+
+\begin{document}
+
+\begin{center}
+{\small PAMA262504 \textbar{} Investment Management and Portfolio\par}
+\vspace{.45em}
+{\LARGE\bfseries \reporttitle\par}
+\vspace{.35em}
+{\large Group \groupnumber\par}
+\end{center}
+
+\begin{center}
+\begin{tabularx}{.78\linewidth}{@{}Y l@{}}
+\toprule
+\textbf{Group member} & \textbf{Student ID (NIU)}\\
+\midrule
+Riki Adityawan & 534801\\
+Farhatsyah Zamri & 534085\\
+Muhammad Wajendra Yodha & 545285\\
+Asy Syifa Banah & 538708\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% Replace each placeholder with a clickable link, for example:
+% \href{https://colab.research.google.com/drive/NOTEBOOK_ID}{Open the Colab notebook}
+\textbf{Google Colab:} \href{https://colab.research.google.com/github/wratyn/MIPProject_Group07/blob/main/Group07_Notebook.ipynb}{\url{https://colab.research.google.com/github/wratyn/MIPProject_Group07/blob/main/Group07_Notebook.ipynb}}\par
+\textbf{Recorded presentation:} \placeholder{Insert a viewable video link.}
+
+\section*{Executive Summary}
+\addcontentsline{toc}{section}{Executive Summary}
+LPS must invest the Policyholder Protection Program's assets in Indonesian government, Bank Indonesia or foreign-government securities (foreign at most 10\% of wealth), preserve capital, and be ready to pay a resolution claim. We model six eligible exposures (3-month government T-bills (SPN), SUN 1/5/10/20-year, US Treasury 2-year in rupiah) plus a 2\% cash reserve, estimate inputs on 2016--2020 and evaluate on 2021--2025, with every design choice fixed before results were seen. Three portfolios are compared: a policy benchmark, a minimum-variance portfolio with a return floor of the BI policy rate~+~1\%, and the same optimization under all statutory and policy limits. Out of sample all three earned 5.6--5.8\% a year with 2.1--2.9\% volatility; their differences are within noise. The constrained portfolio pays a 15\% resolution claim at any month-end without selling long bonds and keeps at least 38\% of wealth liquid, whereas the benchmark falls to the 20\% floor. For our assigned comparison, no band of 1~pp or wider traded the recommended portfolio over five years because government-bond weights drift slowly (at most 1.0~pp), while the quarterly calendar traded 20 times for a tracking-error gain of about 2~bp a year; costs were under 5~bp in all cases. \textbf{Recommendation:} the constrained portfolio (SUN\_1Y 40\%, SUN\_5Y 40\%, SUN\_20Y 11.1\%, SPN\_3M 6.9\%, cash 2\%) with a 2~pp tolerance band monitored monthly and hard triggers for the 20\% liquidity floor and the 10\% foreign limit, re-estimated annually. An exploration requested by the lecturer, outside the mandate, found that a 10\% sleeve of Indonesian equities added no return, gold added 1.5\% a year only because of its 2024--2025 rally, and sukuk performed like SUN of similar maturity.
+
+\section{Investment Mandate and Mathematical Formulation}\label{sec:mandate}
+
+\paragraph{Institutional role.} LPS administers the Policyholder Protection Program created by Law No.~4 of 2023 (amended by Law No.~4 of 2026)~\cite{uup2sk,brief}. Its investment assets back a contingent obligation: when an insurer fails, LPS must pay protected policyholders quickly. The portfolio therefore has three jobs, in order of priority: preserve capital, be able to pay a large resolution claim without a fire sale, and earn a defensible return above the Bank Indonesia (BI) policy rate. The horizon is long (the fund is permanent) but the liability timing is uncertain, so risk capacity is moderate: LPS can bear interest-rate risk on part of the fund, but not on the part that may be needed at short notice. The main risks are interest-rate (duration) risk, liquidity risk at the payment date, and, for foreign holdings, currency risk.
+
+\paragraph{Universe and notation.} We model seven positions: a non-investment cash reserve (CASH), 3-month Indonesian government T-bills (SPN\_3M), Indonesian government conventional bonds (SUN) in the 1-, 5-, 10- and 20-year segments, and the 2-year US Treasury (UST\_2Y, foreign government). Weights $w_i$ are relative to total modeled wealth $V_t$ including CASH. $L=\{\text{CASH, SPN\_3M, SUN\_1Y}\}$ is the liquid set, $F=\{\text{UST\_2Y}\}$ the foreign set, $D_i$ the modified duration, $\bar w_{i,t}$ the weight after drift.
+
+\paragraph{Statutory constraints (law).} (S1) Holdings only in securities of the Government of Indonesia, BI or foreign governments: $w_i = 0$ for any other issuer; CASH is a separate reserve. (S2) Foreign-government exposure at most 10\% of total wealth \emph{at all times}:
+\begin{equation}
+\textstyle\sum_{i\in F}\bar w_{i,t}\le 0.10 \quad\text{at every month-end and immediately after a payment.}
+\end{equation}
+
+\paragraph{Common scenario.} $V_0=100$ on 31~Dec~2020; no external cash flows in the base analysis. Liquidity test: a one-time payment $P=0.15\,V_{t^*}$ at $t^*=31$~Jul~2023, fixed on 18~Nov~2026 before any result was inspected (the first month-end after the mid-point of the evaluation window that is not a quarterly calendar date, so that rebalancing policies can differ in how they recover). Sales follow CASH $\to$ SPN\_3M $\to$ SUN\_1Y $\to$ pro rata on the rest, grossed up for cost: $\sum_i s_i(1-c_i)=P$.
+
+\paragraph{Group policy constraints.}
+\begin{gather}
+\textstyle\sum_i w_i = 1,\quad w_i\ge 0,\quad w_{\text{CASH}}=0.02,\\
+\textstyle\sum_{i\in L} w_i \ge 0.22 \ \text{(target)},\qquad \sum_{i\in L}\bar w_{i,t}\ge 0.20 \ \text{(monitoring trigger)},\\
+\textstyle\sum_{i\in F} w_i \le 0.08,\qquad \sum_i w_iD_i\le 5,\\
+w_i\le u_i:\ u_i=0.40 \text{ for SPN\_3M, SUN\_1Y, SUN\_5Y, SUN\_10Y};\quad u_{\text{SUN\_20Y}}=0.15.
+\end{gather}
+The 20\% liquid floor covers the 15\% payment with a 5~pp margin; the optimizer target of 22\% adds a 2~pp drift buffer. The 8\% foreign target leaves 2~pp of room below the law, because the payment itself mechanically raises the foreign share ($8\%/0.85=9.4\%$). CASH is fixed at 2\% outside the optimizer, since a zero-variance asset would otherwise distort a minimum-variance solution. The per-exposure caps prevent corner solutions; the 20-year cap reflects its higher volatility and sale cost (assumption). A duration cap of 5 years (benchmark: 4.1) limits the loss from a +100~bp parallel shift to roughly 5\%.
+
+\paragraph{Objective.} Minimum variance subject to a return floor:
+\begin{equation}
+\min_w\; w^\top\Sigma w \quad\text{s.t.}\quad \mu^\top w\ \ge\ r_{\text{BI}} + 1\%\text{ p.a.},\ \text{and the constraints above,}
+\end{equation}
+with $r_{\text{BI}}$ the BI policy rate on 31~Dec~2020 (3.75\%, so the floor is 4.75\%), $\Sigma$ the 2016--2020 sample covariance and $\mu$ the yields at 31~Dec~2020. Minimum variance matches capital preservation and relies little on noisy mean estimates~\cite{michaud1989}; the floor makes LPS earn at least a term premium over the policy rate, so that the solution is not simply ``hold T-bills''. The floor is anchored on the official BI rate rather than on the yield of an asset inside the universe, so it does not depend on which short-term proxy is used (revision of 2~Dec~2026: the first version used a 3-month interbank rate both as the BI exposure and as the anchor, floor 5.06\%). The 1~pp premium is an assumption and is varied in Section~\ref{sec:construction}. Using yields rather than historical means for $\mu$ was decided by a 3--1 team vote: the 2016--2020 historical means embed 3--5.5~pp a year of capital gains from falling yields and lie far above every yield available on the decision date (Section~\ref{sec:data}). The historical-mean version is kept as a robustness check, with the floor set at the average 2016--2020 BI rate + 1\% (6.11\%). If the floor is infeasible, it falls back to $r_{\text{BI}}$ (rule fixed in advance).
+
+\section{Data and Estimated Inputs}\label{sec:data}
+
+\paragraph{Sources and mapping.} All series are public (Appendix Table~\ref{tab:app_sources}). SUN segments use month-end constant-maturity yields from Investing.com~\cite{investing}; SPN\_3M uses the Investing.com month-end yield of 3-month government T-bills; the BI policy rate (SEKI Table~I.25) is used only as the reference rate for the floor and the Sharpe ratio~\cite{bi_seki}. Bank Indonesia's own 3-month instruments were considered first but have no continuous public series: SEKI Table~I.25 reports SDBI 3-month only for Feb--Nov~2016, no SBI 3-month at all in 2016--2025, and SRBI (since Sep~2023) only at 6--12 months, so an earlier version used the FRED 3-month interbank rate as a proxy; the team replaced it on 2~Dec~2026 because an interbank rate is neither a BI nor a government security; UST\_2Y uses FRED DGS2 and Yahoo USD/IDR~\cite{fred,yahoo}. Each weight represents the eligible government exposure, not ownership of a data product. Total-return indices per SUN tenor are not freely available, so returns are built from yields for a par bond with semiannual coupons (assumption A1):
+\begin{equation}
+R_{i,t}\approx \frac{y_{t-1}}{12}-D_{t-1}\Delta y_t+\tfrac12 C_{t-1}(\Delta y_t)^2,\qquad R^{\text{IDR}}_t=(1+R^{\text{USD}}_t)(1+\Delta s_t)-1,
+\end{equation}
+with $D,C$ at the previous month-end yield. SPN\_3M earns $y_{t-1}/12$ (carry only, duration 0.25). The sample is Dec~2015--Dec~2025 (121 month-ends, 120 returns). There are no missing month-ends in any series. Daily series are reduced to the last observation of the month, except USD/IDR, where the median of the last three trading days removes one-day spikes in the Yahoo feed. The notebook rebuilds the clean file from the raw files and matches it to within $5\times10^{-9}$. The modified durations used in the duration constraint are computed from the \emph{estimation-period} mean yields only (an earlier version used the full sample, a look-ahead leak that we corrected).
+
+\paragraph{Periods.} Estimation: Jan~2016--Dec~2020 (60 months). Evaluation: Jan~2021--Dec~2025 (60 months). The split (120 months halved) and all other design values were fixed in the decision log on 18~Nov~2026 before any evaluation result was computed.
+
+\begin{table}[htbp]\centering\small
+\caption{Estimation-period inputs (2016--2020, \% p.a. unless noted). CI: bootstrap 95\% interval of the mean. $\hat\beta_{level}$: slope of $R_i$ on the average monthly change in SUN yields; $\hat\beta_{fx}$: slope on the USD/IDR return in a regression on $\Delta y_{10Y}$, $\Delta$slope and fx.}\label{tab:data_inputs}
+\adjustbox{max width=\linewidth}{\input{tables/tab_data_inputs}}
+\end{table}
+
+\paragraph{Inputs.} Table~\ref{tab:data_inputs} shows the pattern expected of a yield curve: volatility rises with duration, from 0.3\% (SPN\_3M) to 10\% (SUN\_20Y). The historical means rise even faster, but they are not expected returns: yields fell by about 290~bp over 2016--2020, so the mean of SUN\_10Y (11.7\%) contains 4.3~pp a year of capital gain on top of a 7.3\% average carry (5.5~pp for SUN\_20Y). The yields at 31~Dec~2020 (3.3\% for SPN\_3M, 4.2--6.5\% for SUN) are far below those means. The SUN segments are highly correlated (0.83--0.92 among 5/10/20Y, Figure~\ref{fig:data_corr}), whereas UST\_2Y in rupiah is \emph{negatively} correlated with SUN ($-0.42$ to $-0.66$): the rupiah weakens exactly when Indonesian yields rise.
+
+\paragraph{Factor exposure.} Regressing each return on the level factor gives slopes close to $-D_{mod}$ (Figure~\ref{fig:data_corr}): $-0.92$ vs $-0.96$ (1Y), $-4.93$ vs $-4.17$ (5Y), $-7.34$ vs $-7.00$ (10Y), with $R^2$ of 0.53--0.92. The 20-year slope ($-8.3$ vs $-10.0$) is smaller because long yields move less than the average of the curve. UST\_2Y has a \emph{positive} level beta (+6.3) that comes entirely through the currency ($\hat\beta_{fx}=1.07$, $t=51$): it is the only hedge against an Indonesian rate shock in the universe.
+
+\paragraph{Reliability.} Sixty months give imprecise means: the 95\% interval for SUN\_10Y spans 4.5--18.8\%, and the UST\_2Y mean is not distinguishable from zero. Volatilities and correlations are estimated much more precisely than means, which supports a minimum-variance objective. Still, 2016--2020 contains two sharp sell-offs (2018 and March~2020), so $\Sigma$ may overstate the risk of a calmer period, which is what happened (Section~\ref{sec:eval}). The proxies also smooth risk: SPN\_3M earns carry only and its quotes are thin in 2021--2022 (for example 2.2\% in April~2022 with the BI rate at 3.5\%), and constant-maturity returns ignore roll-down and actual coupons.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{fig_data_corr_factor.pdf}
+\caption{Left: correlations, estimation period. Right: estimated level-factor sensitivity against modified duration; the dotted line is $-\hat\beta=D_{mod}$.}\label{fig:data_corr}
+\end{figure}
+
+\section{Portfolio Construction}\label{sec:construction}
+
+We build three portfolios with estimation-period inputs only. The \textbf{benchmark} is a transparent policy mix set from the mandate without data: CASH 2, SPN\_3M 15, SUN\_1Y 15, SUN\_5Y 25, SUN\_10Y 25, SUN\_20Y 10, UST\_2Y 8 (\%). The \textbf{model-based} portfolio solves the objective with basic restrictions only ($\sum w_i=1$, $w_i\ge0$, CASH 2\%). The \textbf{constrained} portfolio adds every statutory and policy constraint of Section~\ref{sec:mandate}. Risk contributions are $RC_i=w_i(\Sigma w)_i/\sigma_p$, reported as shares of $\sigma_p$.
+
+\begin{table}[htbp]\centering\small
+\begin{minipage}[t]{0.52\textwidth}\centering
+\caption{Target weights and ex-ante characteristics (\%, duration in years).}\label{tab:constr_weights}
+\adjustbox{max width=\linewidth}{\input{tables/tab_constr_weights}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.44\textwidth}\centering
+\caption{Risk contribution $RC_i/\sigma_p$ (\%).}\label{tab:constr_rc}
+\adjustbox{max width=\linewidth}{\input{tables/tab_constr_rc}}
+\end{minipage}
+\end{table}
+
+\paragraph{Why the portfolios differ.} The \emph{benchmark} spreads risk along the curve, but its expected return at December-2020 yields is only 4.59\%, below the 4.75\% floor: the policy mix does not earn the required term premium at the decision date. Its UST holding has a negative risk contribution ($-10.9\%$), so it lowers portfolio volatility.
+The \emph{model-based} portfolio is a barbell: 72\% SUN\_1Y and 26\% SUN\_20Y. Reaching 4.75\% needs some long duration; given the high correlation within the curve, the cheapest way in variance terms is to combine the lowest-risk asset that still yields above the floor's anchor (SUN\_1Y, 4.24\%) with the highest-yielding one (SUN\_20Y). SPN\_3M gets zero weight because its 3.30\% yield is below the BI rate, so every unit of it would need extra duration elsewhere. The result concentrates 80\% of risk in one segment. UST\_2Y gets zero weight: with a 0.13\% yield and a zero expected currency change, every unit of UST must be compensated by more long duration to meet the floor, which costs more variance than the hedge saves.
+The \emph{constrained} portfolio is pushed back towards the middle of the curve by the caps: SUN\_1Y and SUN\_5Y both bind at 40\%, SUN\_20Y takes 11.1\% and SPN\_3M the remaining 6.9\%; SUN\_10Y gets nothing because, for the same yield pick-up, SUN\_5Y adds less variance. Its volatility (3.52\%) is higher than the model's (3.13\%) --- the cost of the caps --- and spread over three segments instead of one. Duration (3.2) and foreign exposure (0\%) are well inside limits, and the liquid share (48.9\%) is more than double the 22\% floor because SUN\_1Y is both liquid and the anchor of the floor-meeting mix. The active constraints are the return floor and the two 40\% caps; the liquidity, duration and foreign limits are slack.
+
+\paragraph{Sensitivity.} The return floor binds in both optimized portfolios, so their weights depend on $\mu$ (Table~\ref{tab:constr_sens}). Moving one expected return by $\pm0.5$~pp changes some weight by up to 40~pp in the constrained portfolio and 44~pp in the model portfolio; in the constrained portfolio the largest moves come from SUN\_5Y and SUN\_10Y, which are close substitutes (correlation 0.92), so a small change in either yield swaps one for the other. Lowering the premium to 0.5\% moves the constrained portfolio to 30\% SPN\_3M and 22\% SUN\_5Y; raising it to 1.5\% (floor 5.25\%) moves it back to the middle of the curve (SUN\_10Y 33\%, SUN\_20Y 15\%). With historical means (option A, floor 6.11\%), the optimizer piles into SPN\_3M and SUN\_1Y (44\% and 45\% model, 40\% and 40\% constrained), because SPN\_3M's historical 5.2\% return with 0.3\% volatility looks like a free lunch, and it holds 4--8\% UST (Table~\ref{tab:constr_robust}). These results confirm the warning that optimizers amplify estimation error~\cite{michaud1989}; constraints limit the damage~\cite{jagannathan2003} but do not remove it when two segments are almost interchangeable. We read this as follows: the composition of the constrained portfolio is largely set by the mandate (floor and caps), not by fine differences in estimated means, and it should be re-estimated periodically rather than treated as precise.
+
+\begin{table}[htbp]\centering\small
+\begin{minipage}[t]{0.48\textwidth}\centering
+\caption{Largest absolute weight change (pp) when one $\mu_i$ moves by $\pm0.5$~pp.}\label{tab:constr_sens}
+\adjustbox{max width=\linewidth}{\input{tables/tab_constr_sens}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+\caption{Weights (\%) with historical means (option A) against the primary constrained portfolio.}\label{tab:constr_robust}
+\adjustbox{max width=\linewidth}{\input{tables/tab_constr_robust}}
+\end{minipage}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.92\textwidth]{fig_constr_weights_rc.pdf}
+\caption{Target weights and risk contributions of the three portfolios.}\label{fig:constr}
+\end{figure}
+
+\section{Out-of-Sample Evaluation and Rebalancing}\label{sec:eval}
+
+\subsection{Policy Design and Performance}
+Target weights are fixed on 31~Dec~2020 and held as targets over Jan~2021--Dec~2025. Between trades, weights drift as $\bar w_{i,t}=w_{i,t-1}(1+R_{i,t})/(1+R_{p,t})$ with $R_{p,t}=\sum_i w_{i,t-1}R_{i,t}$. At each month-end the order of events is: returns, then (liquidity test only) the payment, then the statutory check, then the policy rule.
+\begin{itemize}\setlength\itemsep{0pt}
+\item \textbf{Quarterly calendar:} back to target at end-March, June, September and December. If foreign weight exceeds 10\% on another month-end, UST\_2Y is sold to 8\% and the proceeds spread over the other positions in proportion to their targets (statutory override, counted separately).
+\item \textbf{Tolerance band} $b\in\{1,2,3,5\}$~pp: checked every month-end; full rebalance to target if $|\bar w_{i,t}-w_i^*|>b$ for any $i$, or the liquid share is below 20\%, or foreign exceeds 10\%.
+\item \textbf{Buy-and-hold:} no trades; a drift diagnostic only, not a usable LPS policy.
+\end{itemize}
+Turnover is $TO_t=\tfrac12\sum_i|w_i^{post}-\bar w_{i,t}|$ and cost $C_t=V_t^-\sum_ic_i|w_i^{post}-\bar w_{i,t}|$, deducted from wealth, with one-way $c_i$ of 0/2/5/10/10/20/15~bp (CASH/SPN\_3M/SUN 1, 5, 10, 20Y/UST) and a $2c_i$ case (assumption A4). The risk-free rate for the Sharpe ratio is the BI policy rate of the previous month-end (4.93\% p.a. on average over the evaluation period). Active return, tracking error (TE) and information ratio (IR) use the benchmark held as a cost-free monthly fixed mix.
+
+Table~\ref{tab:eval_portfolios} compares the portfolios under the quarterly calendar. All three earned 5.6--5.8\% a year with 2.1--2.9\% volatility and drawdowns under 1.9\%; final wealth was 131.9--133.1. The differences are economically small: the constrained portfolio trails the benchmark by 19~bp a year with a 0.89\% tracking error (IR $-0.21$), because its shorter duration (3.2 against 4.1 years) earned less from the falls in long yields in 2023 and 2025; in exchange it had lower volatility (2.44\% against 2.87\%) and a shallower drawdown ($-1.7\%$ against $-1.9\%$). The model portfolio, the shortest of the three, had the lowest volatility and drawdown. Two ex-ante numbers did not survive out of sample. Realized volatility (2.1--2.9\%) was about 30\% below the ex-ante 3.1--3.9\%, because the estimation window contained the 2018 and 2020 sell-offs. Realized returns (5.6--5.8\%) exceeded the yield-based expectation (4.6--4.75\%), because BI raised rates in 2022--2023 and carry rose with them; but they were far below the historical-mean expectation (8.4--8.8\%), which confirms that option A overstated expected returns. Sharpe ratios are modest (0.27--0.33) because the policy rate itself averaged 4.9\%; they should be read together with drawdown and the liquidity test. No portfolio is preferable on these numbers alone (Figure~\ref{fig:eval_wealth}).
+
+\begin{table}[htbp]\centering\small
+\caption{Evaluation period 2021--2025, quarterly calendar, base cost. Returns, volatility, drawdown, turnover, active return and TE in \%.}\label{tab:eval_portfolios}
+\input{tables/tab_eval_portfolios}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.92\textwidth]{fig_eval_wealth.pdf}
+\caption{Wealth and drawdown, quarterly calendar, base cost. The dotted line marks the payment date $t^*$ (used only in the liquidity test).}\label{fig:eval_wealth}
+\end{figure}
+
+\subsection{Resolution-Payment Scenario}
+At $t^*$ the payment is about 16.9 (15\% of $V\approx112.5$). Table~\ref{tab:eval_liquidity} shows the result. The \textbf{constrained} portfolio pays entirely from CASH, SPN\_3M and SUN\_1Y (about 2.2, 7.7 and 6.9), sells no long bond, and keeps a liquid share of 38.7--39.9\% afterwards. The sale costs 3.0--3.1~bp of the payment (5.9--6.1~bp at $2c_i$). The \textbf{benchmark} pays almost entirely from SPN\_3M and drops to a 19.0--20.0\% liquid share; under the calendar it stays below the 20\% floor for one month until the September rebalance, while every band policy restores it immediately (liquidity trigger). Its foreign share jumps from about 8\% to 9.5\% through the payment alone. Repeating the payment at each of the 60 month-ends (Appendix Table~\ref{tab:app_liqrobust}) shows this is not a property of the chosen date: the constrained portfolio never sells beyond $L$ and never falls below 38.1\% liquid, whereas the benchmark falls to 18.2\% and, under the calendar, once breaches the 10\% statutory limit (10.08\%) and has to be corrected by the override. The constrained portfolio would only have to sell 5-year or longer bonds for a payment above roughly 48\% of wealth.
+\textbf{Conclusion:} the constrained portfolio is liquid enough for the common scenario with a wide margin; the benchmark meets it only with no margin.
+
+\begin{table}[htbp]\centering\small
+\caption{Liquidity test at $t^*=31$~Jul~2023. ``Sold beyond $L$'': sales of SUN 5Y and longer and UST. ``Months $<20\%$'': month-ends after $t^*$ with liquid share below the floor after trading.}\label{tab:eval_liquidity}
+\resizebox{\textwidth}{!}{\input{tables/tab_eval_liquidity}}
+\end{table}
+
+\section{Assigned Comparison and Investment Recommendation}\label{sec:comparison}
+\subsection{Assigned Analytical Emphasis}
+\textbf{Group \groupnumber{} topic:} Tolerance-band widths versus quarterly calendar rebalancing.
+
+
+Every alternative uses the same data, target weights, evaluation period and costs; only the trading rule changes. Table~\ref{tab:comp_bands} reports the constrained portfolio, Table~\ref{tab:comp_stability} the other two.
+
+\begin{table}[htbp]\centering\small
+\caption{Constrained portfolio, 2021--2025. Turnover is the sum of one-way turnover; cost in bp of $V_0$; TE target: annualized tracking error to the cost-free target fixed mix; max drift: largest $|\bar w_i-w_i^*|$ before trading.}\label{tab:comp_bands}
+\resizebox{\textwidth}{!}{\input{tables/tab_comp_bands}}
+\end{table}
+
+\paragraph{Findings.} (1) \emph{Bands never fire.} Under buy-and-hold the largest drift of any position over five years was 1.00~pp, so none of the bands traded in normal months, not even the 1~pp band, and all are identical to buy-and-hold. (2) \emph{The calendar buys little control for a lot of trading.} It rebalanced 20 times with 9.9\% total turnover and 2.1~bp of cost, against no trades for every band. The gain is a tracking error to target of 1.5 instead of 3.7~bp a year. (3) \emph{Risk and return are unchanged.} Volatility is 2.44--2.45\% and CAGR 5.69\% for every rule. Monthly return differences against the calendar are $-0.65$~bp a year with $t=-0.43$ (Appendix Table~\ref{tab:app_noise}); in no portfolio is any difference significant ($|t|\le1.2$). (4) \emph{Costs do not change the ranking.} With $2c_i$, all costs double and the order is the same. (5) \emph{The ranking is stable} across portfolios and target-weight estimates: the benchmark (maximum drift 0.83~pp) never trades under any band, the model portfolio (barbell, maximum drift 1.93~pp) trades 4 times under the 1~pp band and never under wider bands, and the option-A constrained weights give the same counts as the primary weights (20, 0, 0, 0, 0).
+
+\begin{table}[htbp]\centering\small
+\caption{Rebalances, cost (bp) and tracking error to target (bp p.a.) for each portfolio, base cost.}\label{tab:comp_stability}
+\adjustbox{max width=\linewidth}{\input{tables/tab_comp_stability}}
+\end{table}
+
+\paragraph{Mechanism.} A weight drifts by $w_i(R_{i,t}-R_{p,t})/(1+R_{p,t})$ each month. Government bond segments share one dominant factor (the level of rates), so return dispersion around the portfolio is small: for the constrained portfolio the monthly drift of the most mobile position (SUN\_1Y) has a standard deviation of 0.24~pp, which needs roughly 67 months to wander 2~pp if it behaved like a random walk --- and it partly mean-reverts as rates go back and forth. The band therefore trades only when rates move a lot in one direction, and the width sets how big that move must be. The barbell model portfolio drifts more because its two legs have very different durations. The calendar, by contrast, trades every quarter regardless of drift, so most of its 20 trades move weights by fractions of a percentage point; that is why it buys the smallest tracking error at the highest turnover. Literature reaches the same qualitative result: with proportional costs the optimal policy is a no-trade region around the target, and calendar rules are inefficient against it~\cite{leland1997,donohue2003}. Two features of our comparison should be kept in mind. First, the band is checked monthly and the calendar quarterly, so part of the difference is monitoring frequency, not the trigger rule. Second, at the payment date the difference is large: all band policies rebalanced the constrained portfolio immediately after the payment (the payment drains SPN\_3M and part of SUN\_1Y, a drift far above every band), while the calendar waited two months; for the benchmark this meant one month below the 20\% liquid floor under the calendar and none under the bands.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.95\textwidth]{fig_comp_bands.pdf}
+\caption{Left: largest drift of the constrained portfolio from target, with band widths. Right: total cost against tracking error to target; number of rebalances in brackets.}\label{fig:comp_bands}
+\end{figure}
+
+\paragraph{What is stable.} In this sample of a government-bond-only portfolio: (i) any band of 2~pp or more is equivalent to buy-and-hold in normal months; (ii) the quarterly calendar has the most turnover and cost and the least tracking error; (iii) rebalancing rules do not change return or volatility by a measurable amount; (iv) under a resolution payment, monthly monitoring with a liquidity trigger restores the liquid buffer faster than the calendar. What is \emph{not} stable is the exact number of band trades, which depends on the path of rates; a more volatile period than 2021--2025 would trigger the 1 and 2~pp bands.
+
+
+\subsection{Recommendation and Limitations}\label{sec:recommendation}
+
+\paragraph{Allocation.} We recommend the \textbf{constrained portfolio}: CASH 2\%, SPN\_3M 6.9\%, SUN\_1Y 40\%, SUN\_5Y 40\%, SUN\_10Y 0\%, SUN\_20Y 11.1\%, UST\_2Y 0\% (team vote 3--1, confirmed after the 2~Dec~2026 data revision). It is the only candidate that satisfies all statutory and policy limits \emph{and} earns the required term premium at the decision date (4.75\% at December-2020 yields, against 4.59\% for the benchmark). Its large SUN\_1Y block doubles as the liquidity reserve: it pays a 15\% resolution claim at any month-end of 2021--2025 without selling a long bond, at a cost of about 3~bp of the payment (about 6~bp at double cost). Out of sample it earned slightly less than the benchmark (5.58\% vs 5.77\% a year, IR $-0.21$, not significant) with lower volatility and drawdown. We do not recommend it for its in-sample statistics, which were no better. The dissenting view (R4) favoured the benchmark for its lower realized volatility, its UST hedge and the absence of estimated weights; the majority judged that the benchmark's thin liquidity buffer after a payment (19--20\%) and its near-breach of the 10\% foreign limit are more serious for LPS than a 19~bp return difference.
+
+\paragraph{Rebalancing.} We recommend a \textbf{2~pp tolerance band checked every month-end, with hard triggers} for liquid share below 20\% and foreign share above 10\%, and full rebalancing to target when triggered (vote 3--1; R3 preferred 1~pp for tighter tracking). In 2021--2025 the 2~pp band (and even the 1~pp band) never traded in normal months, saving all of the calendar's 20 trades and 10\% turnover at a cost of 2~bp a year of extra tracking error and no measurable change in risk or return. The real protection comes from monthly monitoring and the two hard triggers: after the payment the band restored the target at once, whereas the calendar waited until the next quarter-end. The cost argument alone is weak --- every rule cost less than 5~bp over five years --- so the choice rests on governance: trade when the portfolio is out of its risk budget, not on a date.
+
+\paragraph{Institutional boundary and liquidity readiness.} All holdings are Government of Indonesia securities (SPN and SUN); the recommended portfolio has no foreign exposure, so the 10\% statutory limit cannot be breached by drift or by a payment. Liquid share is 48.9\% at target and never fell below 47.4\% without a payment (38.1\% just after the worst-timed payment).
+
+\paragraph{Other assets.} The exploration in Appendix~\ref{sec:explore} does not change the recommendation (team vote 4--0): equities added no return and are a wrong-way risk for a guarantor; gold's gain came from one 2024--2025 episode and gold is not an eligible holding. Sukuk is eligible and performed like SUN of the same maturity, so a future revision should add an SBSN segment once a monthly index is available (R4's view since F1).
+
+\paragraph{Implementation risks.} (i) The weights depend on the yield curve at the decision date (a $\pm0.5$~pp change in one input moves some weights by up to 40~pp, mostly between SUN\_5Y and SUN\_10Y), so the target should be re-estimated on a fixed annual schedule, not after looking at performance. (ii) 47\% in instruments of one year or less (SPN\_3M and SUN\_1Y) needs continuous rollover; reinvestment rates fall with BI cuts. With SUN\_10Y at zero, the 5--20-year part of the curve is held only at 5 and 20 years. (iii) The 20-year segment is the least liquid; our cost assumptions are not market quotes. (iv) A zero UST allocation gives up the only currency hedge against an Indonesian rate shock; this follows from the zero expected currency change we assumed, and a small foreign sleeve would be a reasonable policy choice if LPS valued that hedge explicitly.
+
+\paragraph{Limitations.} Returns are built from constant-maturity yields (no roll-down, coupon timing or bid-ask); SPN\_3M is a carry-only proxy from secondary-market quotes, which are thin in 2021--2022, rather than auction yields, and the BI-issued instruments allowed by the law are not represented because BI publishes no continuous 3-month series for 2016--2025; SBSN (sukuk) is excluded from the main universe because no free monthly index exists, and the single-series test in Appendix~\ref{sec:explore} uses stale exchange prices; month-end data cannot see intramonth breaches; there is one estimation/evaluation split and one payment shock (partly addressed by testing all 60 dates); costs are assumed proportional and constant, while a real resolution may coincide with market stress and wider spreads (partly addressed by the $2c_i$ case); rebalancing goes to target rather than to the band edge, which literature suggests would trade even less~\cite{donohue2003}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\clearpage
+\appendix
+\section{Data Source Register}\label{sec:appendix}
+
+\begin{table}[H]\centering\small
+\caption{Data series. Accessed 18 Nov 2026 ($^\ddagger$: 2 Dec 2026, replacing the FRED interbank proxy IR3TIB01IDM156N used for BI\_ST in the first version; $^\dagger$: 28 Nov 2026, exploration only, Appendix~\ref{sec:explore}; Yahoo series BBCA.JK, BBRI.JK, JKSE and JKLQ45 used for statistics only); monthly (month-end) after cleaning; common period Dec~2015--Dec~2025.}\label{tab:app_sources}
+{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{1.95cm}>{\raggedright\arraybackslash}p{1.55cm}l Y@{}}
+\toprule
+Code & Exposure represented & Series / identifier & Source & Period & Raw freq. & URL\\
+\midrule
+SPN\_3M$^\ddagger$ & SPN 3-month segment (T-bills) & Indonesia 3M bond yield & Investing.com & Nov 2015--Dec 2025 & monthly & \url{https://www.investing.com/rates-bonds/indonesia-3-month-historical-data}\\
+(floor, $r_f$)$^\ddagger$ & BI policy rate (reference only) & SEKI Table I.25, row Policy Rate & Bank Indonesia & Dec 2015--Dec 2025 & monthly & \url{https://www.bi.go.id/SEKI/tabel/TABEL1_25_1.xls}\\
+SUN\_1Y & SUN 1-year segment & Indonesia 1Y bond yield & Investing.com & Dec 2015--Dec 2025 & monthly & \url{https://www.investing.com/rates-bonds/indonesia-1-year-bond-yield-historical-data}\\
+SUN\_5Y & SUN 5-year segment & Indonesia 5Y bond yield & Investing.com & Dec 2015--Dec 2025 & monthly & \url{https://www.investing.com/rates-bonds/indonesia-5-year-bond-yield-historical-data}\\
+SUN\_10Y & SUN 10-year segment & Indonesia 10Y bond yield & Investing.com & Dec 2015--Dec 2025 & monthly & \url{https://www.investing.com/rates-bonds/indonesia-10-year-bond-yield-historical-data}\\
+SUN\_20Y & SUN 20-year segment & Indonesia 20Y bond yield & Investing.com & Dec 2015--Dec 2025 & monthly & \url{https://www.investing.com/rates-bonds/indonesia-20-year-bond-yield-historical-data}\\
+UST\_2Y & US Treasury 2Y (foreign govt.) & DGS2 & FRED & Dec 2015--Dec 2025 & daily & \url{https://fred.stlouisfed.org/series/DGS2}\\
+(UST\_2Y) & currency conversion & IDR=X, USD/IDR & Yahoo Finance & Dec 2015--Dec 2025 & daily & \url{https://finance.yahoo.com/quote/IDR=X}\\
+EQ\_IDX$^\dagger$ & Indonesian equities (not eligible) & EIDO adj.\ close $\times$ USD/IDR & Yahoo Finance & Nov 2015--Dec 2025 & monthly & \url{https://finance.yahoo.com/quote/EIDO}\\
+TLKM$^\dagger$ & Telkom Indonesia (not eligible) & TLKM.JK adj.\ close & Yahoo Finance & Nov 2015--Dec 2025 & monthly & \url{https://finance.yahoo.com/quote/TLKM.JK}\\
+GOLD$^\dagger$ & gold (not eligible) & GLD adj.\ close $\times$ USD/IDR & Yahoo Finance & Nov 2015--Dec 2025 & monthly & \url{https://finance.yahoo.com/quote/GLD}\\
+SUKUK$^\dagger$ & SBSN PBS012, 8.875\% 2031 & IDSUKIN2206 (IDX price) & Investing.com & Mar 2016--Dec 2025 & monthly & \url{https://www.investing.com/rates-bonds/ppsin-8.875-15-nov-2031}\\
+CASH & non-investment cash reserve & -- (zero return) & -- & -- & -- & --\\
+\bottomrule
+\end{tabularx}}
+\end{table}
+
+\section{Additional Results}
+\begin{table}[H]\centering\small
+\caption{Monthly net return of each band policy minus quarterly calendar, 2021--2025: mean difference (bp p.a.) and $t$-statistic.}\label{tab:app_noise}
+\adjustbox{max width=\linewidth}{\input{tables/tab_comp_noise}}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Liquidity test repeated at each of the 60 evaluation month-ends (base cost).}\label{tab:app_liqrobust}
+\resizebox{\textwidth}{!}{\input{tables/tab_app_liqrobust}}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Exploration assets: annualized mean and volatility (\%), worst month (\%), and correlation with SUN\_10Y and with the constrained portfolio, 2016--2020; mean and volatility 2021--2025. IHSG and LQ45 are price indices. Sukuk is not usable before 2021 (gap Oct~2019--Nov~2020). Assumed one-way costs: equities 20~bp, gold 25~bp, sukuk 15~bp.}\label{tab:app_explore_stats}
+\adjustbox{max width=\linewidth}{\input{tables/tab_explore_stats}}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{fig_explore_scenarios.pdf}
+\caption{Exploration scenarios (Appendix~\ref{sec:explore}), 2~pp band: wealth and drawdown. Black: S0 baseline.}\label{fig:app_explore}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.92\textwidth]{fig_data_yields.pdf}
+\caption{Yield levels and USD/IDR. The dotted line separates the estimation and evaluation periods.}\label{fig:app_yields}
+\end{figure}
+
+\section{Exploration beyond the mandate: equities, gold and sukuk}\label{sec:explore}
+At the lecturer's request we asked what other assets would add. This is an exploration, not part of the recommendation: equities, ETFs and gold cannot be LPS holdings under Art.~82(3) and the brief, so for them the question is the \emph{cost of the mandate}; SBSN (sukuk negara) is eligible, so for it the question is substitution. The design was fixed before results (notebook Section~9): starting from the constrained portfolio, a 10\% sleeve (the size of the statutory foreign limit) is funded pro-rata from SUN\_5Y/10Y/20Y, leaving the liquid set and the payment order unchanged. S1 adds broad Indonesian equities (EIDO total return in rupiah), S2 TLKM, S3 gold (GLD in rupiah), S4 half equities, half gold; S5 replaces SUN\_10Y with the sukuk PBS012 (8.875\%, 2031, IDX price; similar maturity) --- since the revised constrained portfolio holds no SUN\_10Y, S5 is now identical to S0 and the sukuk comparison rests on the return statistics; S6 lets the optimizer choose up to 10\% across equities, TLKM and gold, using their 2016--2020 mean returns. All run with the 2~pp band, the same engine and assumed one-way costs of 15--25~bp (Appendix Table~\ref{tab:app_explore_stats}).
+
+\begin{table}[H]\centering\small
+\caption{Exploration scenarios, 2021--2025, 2~pp band, base cost. Return, volatility, drawdown and worst month in \%; ex-ante volatility from 2016--2020 covariances (S5 uses SUN\_10Y risk). $\Delta$: mean monthly net return minus S0 (bp p.a.) with $t$-statistic. Sold $\notin L$: wealth sold outside the liquid set to pay the 15\% claim at $t^*$.}\label{tab:explore}
+\adjustbox{max width=\linewidth}{\input{tables/tab_explore_scenarios}}
+\end{table}
+
+\paragraph{Findings.} (1) \emph{Equities did not pay.} Broad equities lowered return by 32~bp a year (S1); TLKM raised it by 28~bp but with a 2.5\% drawdown and $t=0.30$ (S2). Neither is distinguishable from zero, and both raise ex-ante risk. For LPS the more serious problem is timing: in 2016--2020 Indonesian equities moved with the rupiah ($\rho=-0.69$ with USD/IDR changes) and bank stocks with SUN ($\rho=0.64$ for BBRI), so they lose value exactly when a banking or currency stress makes claims more likely. (2) \emph{Gold helped, but by luck of timing.} S3 earned 148~bp a year more ($t=2.2$), entirely from 2024--2025, when gold in rupiah rose 33\% and 70\%; it lost 3\% in 2021. Its economic case is diversification (correlation $-0.05$ with SUN and $+0.38$ with rupiah weakness in 2016--2020), which is why the optimizer in S6 puts 9.3\% in gold and moves the rest to SPN\_3M and SUN\_1Y (40\% each). S6 uses no hindsight but is fragile: it rests on a 60-month gold mean of 12.9\%, an input far less precise than the yields used for bonds. (3) \emph{Sukuk is a close substitute for SUN.} Over 2021--2025 PBS012 returned 7.2\% a year against 6.5\% for SUN\_10Y, with a correlation of 0.62 and the same year-by-year pattern (Appendix Table~\ref{tab:app_explore_stats}). Its lower realized volatility (3.2\% against 5.7\%) is partly an artefact: exchange prices of PBS012 are stale (first-order autocorrelation 0.21 against 0.00 for SUN\_10Y). (4) \emph{Liquidity is unaffected} in every scenario: the 15\% payment is met from $L$ without selling any new asset.
+
+\paragraph{Implication.} Relaxing the mandate would not have improved LPS's outcome in a way it could have known in advance, apart from gold, whose gain came from one episode. The boundary therefore costs little in expected terms and protects LPS from assets that fall when claims rise. Sukuk, which is allowed, is the one addition we would pursue once a full monthly index (IGSIX) is available.
+
+\section{Use of Analytical Assistance}
+Code and text were drafted with the help of an AI assistant (Claude) under the group's direction; all design decisions are recorded in the group's decision log, and every number in this report is produced by the submitted notebook.
+
+\end{document}
