@@ -13,8 +13,7 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{xurl}
 \usepackage{float}
-\usepackage{indentfirst}
-\setlength{\parindent}{1.25cm}
+\setlength{\parindent}{0pt}
 \setlength{\parskip}{.45em}
 \renewcommand{\arraystretch}{1.15}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
@@ -187,42 +186,31 @@
 \renewcommand{\refname}{Daftar Pustaka}
 \renewcommand{\appendixname}{Lampiran}
 
-\newcommand{\reporttitle}{Portfolio Management for an LPS Policyholder Protection Fund}
+\newcommand{\reporttitle}{Manajemen Portofolio untuk Program Penjaminan Polis Lembaga Penjamin Simpanan (LPS)}
 \newcommand{\groupnumber}{07}
 
 \begin{document}
 
-\begin{titlepage}
-    \centering
-    
-    % Judul bagian atas
-    {\Large \textbf{Manajemen Portofolio untuk Program Penjaminan Polis Lembaga Penjamin Simpanan (LPS)} \par}
-    
-    \vspace{3cm}
-    
-    % Logo
-    \includegraphics[width=0.5\linewidth]{Lambang UGM-hitam.png}
-    \vspace{3cm}
-    
-    % Nama penulis
-    {\large Anggota : \par}
-    \vspace{0.2cm}
-    {\Large Farhatsyah Zamri (534085) \par}
-    {\Large Riki Adityawan (534801) \par}
-    {\Large Asy Syifa Banah (538708) \par}
-    {\Large Muhammad Wajendra Yodha (545285) \par}
-    
-    \vfill
-    
-    % Identitas institusi bagian bawah
-    {\large \textbf{Program Studi Ilmu Aktuaria} \par}
-    {\large \textbf{Fakultas Matematika dan Ilmu Pengetahuan Alam} \par}
-    {\large \textbf{Universitas Gadjah Mada} \par}
-    {\large \textbf{2026} \par}
-    
-\end{titlepage}
+\begin{center}
+{\small PAMA262504 \textbar{} Investment Management and Portfolio\par}
+\vspace{.45em}
+{\LARGE\bfseries \reporttitle\par}
+\vspace{.35em}
+{\large Group \groupnumber\par}
+\end{center}
 
-
+\begin{center}
+\begin{tabularx}{.78\linewidth}{@{}Y l@{}}
+\toprule
+\textbf{Group member} & \textbf{Student ID (NIU)}\\
+\midrule
+Riki Adityawan & 534801\\
+Farhatsyah Zamri & 534085\\
+Muhammad Wajendra Yodha & 545285\\
+Asy Syifa Banah & 538708\\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 % Ganti placeholder dengan tautan yang dapat diklik, misalnya:
 % \href{https://colab.research.google.com/drive/NOTEBOOK_ID}{Open the Colab notebook}
@@ -853,7 +841,7 @@ Karena \emph{return floor} mengikat pada kedua portofolio hasil optimisasi, bobo
 \[
 \bar w_{i,t}=\frac{w_{i,t-1}(1+R_{i,t})}{1+R_{p,t}},\qquad R_{p,t}=\sum_i w_{i,t-1}R_{i,t}.
 \]
-\noindent Dengan $R_{p,t}$ sebagai \emph{return} portofolio. Pada setiap \emph{month-end}, urutannya adalah menghitung \emph{return}, membayar klaim (khusus uji likuiditas), memeriksa batas undang-undang, lalu menjalankan aturan kebijakan.
+Dengan $R_{p,t}$ sebagai \emph{return} portofolio. Pada setiap \emph{month-end}, urutannya adalah menghitung \emph{return}, membayar klaim (khusus uji likuiditas), memeriksa batas undang-undang, lalu menjalankan aturan kebijakan.
 
 Tiga aturan \emph{rebalancing} yang diuji adalah:
 \begin{enumerate}\setlength\itemsep{2pt}
@@ -866,7 +854,7 @@ Tiga aturan \emph{rebalancing} yang diuji adalah:
 \[
 TO_t=\tfrac12\sum_i|w_i^{post}-\bar w_{i,t}|,\qquad C_t=V_t^-\sum_i c_i\,|w_i^{post}-\bar w_{i,t}|.
 \]
-\noindent Biaya $C_t$ dikurangkan dari \emph{wealth}. Biaya satu arah $c_i$ diasumsikan sebesar 0/2/5/10/10/20/15~bp untuk CASH/SPN\_3M/SUN 1, 5, 10, 20 tahun/UST; skenario $2c_i$ digunakan untuk uji sensitivitas. \emph{Risk-free rate} untuk \emph{Sharpe ratio} adalah BI-Rate akhir bulan sebelumnya (rata-rata 4,93\% per tahun). Sementara itu, \emph{active return}, \emph{tracking error} (TE), dan \emph{information ratio} (IR) dihitung terhadap \emph{benchmark} dengan \emph{fixed mix} bulanan tanpa biaya.
+Biaya $C_t$ dikurangkan dari \emph{wealth}. Biaya satu arah $c_i$ diasumsikan sebesar 0/2/5/10/10/20/15~bp untuk CASH/SPN\_3M/SUN 1, 5, 10, 20 tahun/UST; skenario $2c_i$ digunakan untuk uji sensitivitas. \emph{Risk-free rate} untuk \emph{Sharpe ratio} adalah BI-Rate akhir bulan sebelumnya (rata-rata 4,93\% per tahun). Sementara itu, \emph{active return}, \emph{tracking error} (TE), dan \emph{information ratio} (IR) dihitung terhadap \emph{benchmark} dengan \emph{fixed mix} bulanan tanpa biaya.
 
 \begin{table}[H]\centering\small
 \caption{Periode evaluasi 2021--2025, \emph{quarterly calendar}, biaya dasar. \emph{Return}, volatilitas, \emph{drawdown}, \emph{turnover}, \emph{active return}, dan TE dalam \%. \emph{Ann. ret.} adalah rata-rata \emph{return} bulanan dikali 12 (tanpa penggandaan majemuk).}\label{tab:eval_portfolios}
